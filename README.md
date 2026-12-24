@@ -105,8 +105,7 @@ The viewer count in the channel bar appears only when you are logged in.
     starts. Use a long one; a short one can be guessed by someone with a copy of
     the file. If you forget it, log out and make a new token.
 
-  While KOReader is running and unlocked, the token is in memory. This code has
-  not had an independent security review.
+  While KOReader is running and unlocked, the token is in memory.
 - **To cancel a token**, go to https://www.twitch.tv/settings/connections and
   disconnect the app that made it. Do this if you lose the device or think the
   token leaked. **Log out** only removes it from the e-reader.
