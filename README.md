@@ -16,7 +16,9 @@ messages; fonts and spacing on a device will differ a little.*
 > chat needs no token at all.
 
 ## Install
-1. Unzip so that you have `koreader/plugins/kindlerino.koplugin/`.
+1. On this page, tap **Code > Download ZIP** and unzip it. Rename the folder from
+   `kindlerino.koplugin-main` to `kindlerino.koplugin` (KOReader only loads
+   folders ending in `.koplugin`), then copy it to `koreader/plugins/`.
 2. Restart KOReader.
 3. Open the top menu, then Tools > Kindlerino > Open chat (below "More tools").
 4. Tap **≡ > Add channel**.
