@@ -1,7 +1,7 @@
 -- Message layout (wrapping, alternating name colors), carried over from
 -- Twitch Chat Neo (neo_render.lua). Turns messages into rows of text segments;
 -- wrapped lines start at the left edge.
-local UI = require("kindlerino_theme")
+local UI = require("kindleino_theme")
 
 local Render = {}
 

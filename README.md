@@ -1,11 +1,11 @@
-# Kindlerino
+# Kindleino
 
 Twitch chat on your e-reader: a small [Chatterino](https://chatterino.com)-style
 chat client for [KOReader](https://github.com/koreader/koreader).
 
-| Chat | Channel tabs | Chat menu | In the Tools menu |
-| --- | --- | --- | --- |
-| ![Kindlerino chat window](screenshots/chat.png) | ![Channel tabs open](screenshots/tabs.png) | ![Chat menu](screenshots/menu.png) | ![Kindlerino in the Tools menu](screenshots/tools-menu.png) |
+| Chat | Channel tabs | Chat menu |
+| --- | --- | --- |
+| ![Kindleino chat window](screenshots/chat.png) | ![Channel tabs open](screenshots/tabs.png) | ![Chat menu](screenshots/menu.png) |
 
 > **Read this before logging in.** A login token works like a password for your
 > chat: anyone who has it can write as you. The site recommended for making one
@@ -13,15 +13,15 @@ chat client for [KOReader](https://github.com/koreader/koreader).
 > chat needs no token at all.
 
 ## Install
-1. Download `kindlerino.koplugin.zip` from the
-   [latest release](https://github.com/NightlyDegen/kindlerino.koplugin/releases/latest),
-   unzip it and copy the `kindlerino.koplugin` folder to `koreader/plugins/`.
+1. Download `kindleino.koplugin.zip` from the
+   [latest release](https://github.com/NightlyDegen/kindleino.koplugin/releases/latest),
+   unzip it and copy the `kindleino.koplugin` folder to `koreader/plugins/`.
 2. Restart KOReader.
-3. Open the top menu, then Tools > Kindlerino > Open chat (below "More tools",
+3. Open the top menu, then Tools > Kindleino > Open chat (below "More tools",
    which may be on the second page).
 4. Tap **≡ > Add channel**.
 
-You can also assign "Open Kindlerino" to a gesture.
+You can also assign "Open Kindleino" to a gesture.
 
 ## Using it
 | Control | What it does |
@@ -44,7 +44,7 @@ Badges: [B] broadcaster, [M] moderator, [V] VIP, [S] subscriber.
 - **In chat (≡ > Chat settings):** text size, spacing, timestamps, badges, name
   colors (black and light gray in turn), 12- or 24-hour clock, emote colons,
   update speed, flash refresh, highlight words and unignore.
-- **Kindlerino menu:** account and typing options.
+- **Kindleino menu:** account and typing options.
 
 With **Emote colons** on, emotes show as `:KEKW:` on screen. Your messages are
 sent without the colons.
@@ -66,7 +66,7 @@ not typed into your message.
   Hermit Dave, CC BY-SA 4.0.
 - **Emotes** opens the full list (7TV, BTTV, FFZ and your recent picks).
 
-Each of these can be turned off in the Kindlerino menu.
+Each of these can be turned off in the Kindleino menu.
 
 ## Logging in (only needed to send)
 Reading works without an account. To send, you need a user access token with
@@ -77,7 +77,7 @@ the scopes `chat:read` and `chat:edit`.
    Twitch.
 2. Select `chat:read` and `chat:edit`, generate the token and sign in.
 3. Copy the **Access Token** (not the refresh token or client ID).
-4. On the e-reader, open **Tools > Kindlerino > Account > Log in with token**.
+4. On the e-reader, open **Tools > Kindleino > Account > Log in with token**.
 
 **How to get a token** in the same menu repeats these steps and can show a QR
 code for the site. To avoid typing the token, put it in a text file at
@@ -97,7 +97,7 @@ The viewer count in the channel bar appears only when you are logged in.
   [Twitch CLI](https://dev.twitch.tv/docs/cli/token-command/).
 - **How it is stored.** The token is encrypted on the e-reader, never saved as
   plain text. There are two levels:
-  - *Default:* the key is a random file (`koreader/settings/kindlerino.key`)
+  - *Default:* the key is a random file (`koreader/settings/kindleino.key`)
     next to the settings. Opening or sharing the settings file does not reveal
     the token, but someone with your device, or with both files, can recover it.
   - *Passphrase lock* (**Account > Lock token with a passphrase**): the key
@@ -110,7 +110,7 @@ The viewer count in the channel bar appears only when you are logged in.
 - **To cancel a token**, go to https://www.twitch.tv/settings/connections and
   disconnect the app that made it. Do this if you lose the device or think the
   token leaked. **Log out** only removes it from the e-reader.
-- Kindlerino sends the token only to Twitch, over a connection whose
+- Kindleino sends the token only to Twitch, over a connection whose
   certificate it checks. Leave the unsafe certificate option off.
 
 Tokens expire; get a new one if Twitch rejects the login.
@@ -140,5 +140,5 @@ Copyright (C) 2026 NightlyDegen. Released under the
 [GNU Affero General Public License v3.0](LICENSE).
 It comes with no warranty.
 
-Kindlerino is an unofficial project, not affiliated with or endorsed by Twitch,
+Kindleino is an unofficial project, not affiliated with or endorsed by Twitch,
 Amazon or Chatterino.

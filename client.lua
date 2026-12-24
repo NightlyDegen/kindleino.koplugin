@@ -1,6 +1,6 @@
 -- Non-blocking Twitch chat connection plus the per-channel message buffers.
 -- Sockets, TLS and the clock are injected, so this can be tested outside KOReader.
-local irc = require("kindlerino_irc")
+local irc = require("kindleino_irc")
 
 local HOST, PORT = "irc.chat.twitch.tv", 6697
 local CONNECT_TIMEOUT = 20

@@ -7,8 +7,8 @@ local InputContainer = require("ui/widget/container/inputcontainer")
 local Size = require("ui/size")
 local UIManager = require("ui/uimanager")
 local Widget = require("ui/widget/widget")
-local UI = require("kindlerino_theme")
-local Render = require("kindlerino_render")
+local UI = require("kindleino_theme")
+local Render = require("kindleino_render")
 local _ = require("gettext")
 local Screen = Device.screen
 
@@ -285,7 +285,7 @@ function ChatView:paint(bb, x, y)
     local ty = bar_top + math.floor((self.top_h - r.glyph_h) / 2)
     local dot = client.state == "ready" and C.text or C.faint
     local dot_w = UI.paintText(bb, x + pad, ty, UI.GLYPH.dot, face, dot)
-    local title = client.active == client.MENTIONS and _("Mentions") or (client.active and "#" .. client.active or _("Kindlerino"))
+    local title = client.active == client.MENTIONS and _("Mentions") or (client.active and "#" .. client.active or _("Kindleino"))
 
     local chip = Screen:scaleBySize(34)
     local cy = bar_top + math.floor((self.top_h - chip) / 2)
@@ -484,7 +484,7 @@ function ChatView:poll()
     if self.closed then return end
     local ok, err = pcall(self.client.step, self.client)
     if not ok then
-        require("logger").warn("Kindlerino:", err)
+        require("logger").warn("Kindleino:", err)
         self.client:fail("internal error")
     end
     self.plugin:updateStream(self.client)

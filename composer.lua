@@ -2,7 +2,7 @@
 local InputDialog = require("ui/widget/inputdialog")
 local UIManager = require("ui/uimanager")
 local util = require("util")
-local Suggest = require("kindlerino_suggest")
+local Suggest = require("kindleino_suggest")
 local _ = require("gettext")
 
 local SLOTS = 3

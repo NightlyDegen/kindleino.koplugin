@@ -1,6 +1,6 @@
 --[[--
-Kindlerino: Chatterino-style Twitch chat for KOReader.
-@module koplugin.kindlerino
+Kindleino: Chatterino-style Twitch chat for KOReader.
+@module koplugin.kindleino
 --]]
 local ButtonDialog = require("ui/widget/buttondialog")
 local Device = require("device")
@@ -27,19 +27,19 @@ local function loadModule(name, file)
     end
     return package.loaded[name]
 end
-local irc = loadModule("kindlerino_irc", "irc.lua")
-local Client = loadModule("kindlerino_client", "client.lua")
-loadModule("kindlerino_theme", "theme.lua")
-loadModule("kindlerino_render", "render.lua")
-local ChatView = loadModule("kindlerino_view", "chatview.lua")
-local Api = loadModule("kindlerino_api", "api.lua")
-loadModule("kindlerino_suggest", "suggest.lua")
-local Vault = loadModule("kindlerino_vault", "vault.lua")
-local Words = loadModule("kindlerino_words", "words.lua")
-local Composer = loadModule("kindlerino_composer", "composer.lua")
+local irc = loadModule("kindleino_irc", "irc.lua")
+local Client = loadModule("kindleino_client", "client.lua")
+loadModule("kindleino_theme", "theme.lua")
+loadModule("kindleino_render", "render.lua")
+local ChatView = loadModule("kindleino_view", "chatview.lua")
+local Api = loadModule("kindleino_api", "api.lua")
+loadModule("kindleino_suggest", "suggest.lua")
+local Vault = loadModule("kindleino_vault", "vault.lua")
+local Words = loadModule("kindleino_words", "words.lua")
+local Composer = loadModule("kindleino_composer", "composer.lua")
 
 -- Downloaded word list for completion.
-local WORD_DIR = DataStorage:getDataDir() .. "/cache/kindlerino"
+local WORD_DIR = DataStorage:getDataDir() .. "/cache/kindleino"
 local WORD_FILE = WORD_DIR .. "/words_en.txt"
 local WORD_URL = "https://raw.githubusercontent.com/hermitdave/FrequencyWords/master/content/2018/en/en_50k.txt"
 local TOKEN_FILE = DataStorage:getSettingsDir() .. "/twitch_token.txt"
@@ -49,26 +49,32 @@ local TOKEN_SITE = "twitchtokengenerator.com"
 -- Shared between the file manager and reader instances, so scrollback survives.
 local shared = {}
 
-local Kindlerino = WidgetContainer:extend{
-    name = "kindlerino",
+local Kindleino = WidgetContainer:extend{
+    name = "kindleino",
     is_doc_only = false,
 }
 
-function Kindlerino:init()
+function Kindleino:init()
     if not shared.settings then
-        local path = DataStorage:getSettingsDir() .. "/kindlerino.lua"
-        local old = DataStorage:getSettingsDir() .. "/twitchchat.lua" -- the name before the rename
-        if not lfs.attributes(path, "mode") and lfs.attributes(old, "mode") then os.rename(old, path) end
+        local dir = DataStorage:getSettingsDir()
+        local path = dir .. "/kindleino.lua"
+        -- carry settings and the login over from earlier names of the plugin
+        local function adopt(old, new)
+            if not lfs.attributes(new, "mode") and lfs.attributes(old, "mode") then os.rename(old, new) end
+        end
+        adopt(dir .. "/kindlerino.lua", path)
+        adopt(dir .. "/twitchchat.lua", path)
+        adopt(dir .. "/kindlerino.key", dir .. "/kindleino.key")
         shared.settings = LuaSettings:open(path)
     end
     self.settings = shared.settings
     self:importOlderSettings()
-    Dispatcher:registerAction("kindlerino_open",
-        { category = "none", event = "OpenKindlerino", title = _("Open Kindlerino"), general = true })
+    Dispatcher:registerAction("kindleino_open",
+        { category = "none", event = "OpenKindleino", title = _("Open Kindleino"), general = true })
     self.ui.menu:registerToMainMenu(self)
 end
 
-function Kindlerino:save(key, value)
+function Kindleino:save(key, value)
     self.settings:saveSetting(key, value)
     self.settings:flush()
 end
@@ -92,7 +98,7 @@ local function readToken(text)
 end
 
 -- One-time copy of login, channels and highlight words from the Neo, dev and stable builds.
-function Kindlerino:importOlderSettings()
+function Kindleino:importOlderSettings()
     if self.settings:readSetting("imported") then return end
     local function old(key)
         for __, prefix in ipairs({ "twitchchat_neo_", "twitchchat_dev_", "twitchchat_" }) do
@@ -125,13 +131,13 @@ function Kindlerino:importOlderSettings()
     self:save("imported", true)
 end
 
-function Kindlerino:auth(client)
+function Kindleino:auth(client)
     return { token = client.token, ca_file = client.ca_file,
         allow_unverified = client.allow_unverified, client_id = shared.client_id }
 end
 
 -- Look up the username and client ID that belong to the token.
-function Kindlerino:validate(client)
+function Kindleino:validate(client)
     if not client.token then return end
     local info = Api.validate(self:auth(client))
     if info then
@@ -144,13 +150,13 @@ function Kindlerino:validate(client)
     return info
 end
 
-function Kindlerino:streamFor(client)
+function Kindleino:streamFor(client)
     local info = shared.stream
     if info and info.channel == client.active then return info end
 end
 
 -- At most one lookup per channel every 5 minutes. Needs a login.
-function Kindlerino:updateStream(client)
+function Kindleino:updateStream(client)
     local channel = client.active
     if client.state ~= "ready" or not shared.client_id or client:anonymous()
             or not channel or channel == client.MENTIONS then return end
@@ -169,20 +175,21 @@ function Kindlerino:updateStream(client)
     end
 end
 
-function Kindlerino:vault()
+function Kindleino:vault()
     if not shared.vault then
         local dir = DataStorage:getSettingsDir()
         os.remove(dir .. "/twitchchat.lua.old")
+        os.remove(dir .. "/kindlerino.lua.old")
         shared.vault = Vault.new{
             settings = self.settings, sha = require("ffi/sha2"),
-            settings_file = dir .. "/kindlerino.lua",
-            key_file = dir .. "/kindlerino.key", token_file = TOKEN_FILE,
+            settings_file = dir .. "/kindleino.lua",
+            key_file = dir .. "/kindleino.key", token_file = TOKEN_FILE,
         }
     end
     return shared.vault
 end
 
-function Kindlerino:getClient()
+function Kindleino:getClient()
     if not shared.client then
         local client = Client.new{ socket = require("socket"), ssl = require("ssl") }
         for __, name in ipairs(self.settings:readSetting("channels") or {}) do
@@ -194,7 +201,7 @@ function Kindlerino:getClient()
     return shared.client
 end
 
-function Kindlerino:applySettings(client)
+function Kindleino:applySettings(client)
     client.ca_file = findCAFile()
     client.highlights = self.settings:readSetting("highlights") or {}
     client.ignored = self.settings:readSetting("ignored") or {}
@@ -205,11 +212,11 @@ function Kindlerino:applySettings(client)
     client.login = self.settings:readSetting("login")
 end
 
-function Kindlerino:notify(text)
+function Kindleino:notify(text)
     UIManager:show(InfoMessage:new{ text = text, timeout = 3 })
 end
 
-function Kindlerino:open(read_only)
+function Kindleino:open(read_only)
     if shared.view then return end
     self:getClient()
     if self:vault():locked() and not read_only then
@@ -226,20 +233,20 @@ function Kindlerino:open(read_only)
     end)
 end
 
-function Kindlerino:onOpenKindlerino()
+function Kindleino:onOpenKindleino()
     self:open()
     return true
 end
 
-function Kindlerino:onViewClosed()
+function Kindleino:onViewClosed()
     shared.view = nil
 end
 
-function Kindlerino:redraw()
+function Kindleino:redraw()
     if shared.view then shared.view:render(true) end
 end
 
-function Kindlerino:prompt(title, initial, callback, opts)
+function Kindleino:prompt(title, initial, callback, opts)
     opts = opts or {}
     local dialog
     dialog = InputDialog:new{
@@ -260,11 +267,11 @@ function Kindlerino:prompt(title, initial, callback, opts)
     dialog:onShowKeyboard()
 end
 
-function Kindlerino:saveChannels()
+function Kindleino:saveChannels()
     self:save("channels", shared.client.order)
 end
 
-function Kindlerino:join(input)
+function Kindleino:join(input)
     local client = self:getClient()
     local name = client:addChannel(input)
     if not name then return self:notify(_("That is not a valid channel name.")) end
@@ -291,7 +298,7 @@ local function chatRules(room)
     return #rules > 0 and table.concat(rules, ", ") or _("no restrictions")
 end
 
-function Kindlerino:describeChannel(channel, info, room)
+function Kindleino:describeChannel(channel, info, room)
     local lines = {}
     local function add(label, value)
         if value and value ~= "" then table.insert(lines, label .. ": " .. tostring(value)) end
@@ -331,7 +338,7 @@ function Kindlerino:describeChannel(channel, info, room)
 end
 
 -- Opened by tapping the channel name.
-function Kindlerino:showChannelInfo()
+function Kindleino:showChannelInfo()
     local client = self:getClient()
     local channel = client.active
     if not channel or channel == client.MENTIONS then return end
@@ -359,12 +366,12 @@ function Kindlerino:showChannelInfo()
 end
 
 -- Used by the "+" tab and the menu.
-function Kindlerino:promptChannel()
+function Kindleino:promptChannel()
     self:prompt(_("Add a channel"), "", function(v) self:join(v) end,
         { ok = _("Add"), hint = _("channel name") })
 end
 
-function Kindlerino:setIgnored(login, ignore)
+function Kindleino:setIgnored(login, ignore)
     login = irc.channelName(login)
     if not login then return end
     local ignored = self.settings:readSetting("ignored") or {}
@@ -374,10 +381,10 @@ function Kindlerino:setIgnored(login, ignore)
     self:notify(T(ignore and _("Ignoring %1") or _("No longer ignoring %1"), login))
 end
 
-function Kindlerino:compose(initial, reply, channel)
+function Kindleino:compose(initial, reply, channel)
     local client = self:getClient()
     channel = channel or client.active
-    if client:anonymous() then return self:notify(_("Reading only. To send, log in or unlock under Tools > Kindlerino > Account.")) end
+    if client:anonymous() then return self:notify(_("Reading only. To send, log in or unlock under Tools > Kindleino > Account.")) end
     if channel == client.MENTIONS then return self:notify(_("Pick a channel tab first.")) end
     local title = reply and T(_("Reply to %1"), reply.name) or T(_("Message #%1"), channel)
     local function send(text)
@@ -431,7 +438,7 @@ function Kindlerino:compose(initial, reply, channel)
     }
 end
 
-function Kindlerino:rememberEmote(name)
+function Kindleino:rememberEmote(name)
     local recent = self.settings:readSetting("recent_emotes") or {}
     for i = #recent, 1, -1 do
         if recent[i] == name then table.remove(recent, i) end
@@ -442,7 +449,7 @@ function Kindlerino:rememberEmote(name)
 end
 
 -- Load the dictionary, downloading it the first time.
-function Kindlerino:prepareWords()
+function Kindleino:prepareWords()
     if Words.loaded() or not self.settings:nilOrTrue("word_completion") then return false end
     if shared.words_failed and os.time() - shared.words_failed < 300 then return false end
     if Words.load(WORD_FILE) then return true end
@@ -455,7 +462,7 @@ function Kindlerino:prepareWords()
 end
 
 -- One emote list request per call, so opening the message box stays quick.
-function Kindlerino:preloadEmotes(client)
+function Kindleino:preloadEmotes(client)
     local channel = client.active
     if client.state ~= "ready" then return end
     if not client:anonymous() and self:prepareWords() then return end -- one slow job per tick
@@ -468,21 +475,21 @@ function Kindlerino:preloadEmotes(client)
     if #Api.names(channel) ~= before then client.dirty = true end
 end
 
-function Kindlerino:emoteLookup(channel)
+function Kindleino:emoteLookup(channel)
     return Api.lookup(channel)
 end
 
-function Kindlerino:emoteVersion(channel)
+function Kindleino:emoteVersion(channel)
     return #Api.names(channel)
 end
 
-function Kindlerino:copy(text)
+function Kindleino:copy(text)
     Device.input.setClipboardText(text)
     self:notify(_("Copied"))
 end
 
 -- Pop-up for a chatter, opened by tapping their name.
-function Kindlerino:showMessageActions(m)
+function Kindleino:showMessageActions(m)
     local dialog
     local function button(text, fn, enabled)
         return { text = text, enabled = enabled, callback = function() UIManager:close(dialog); fn() end }
@@ -511,7 +518,7 @@ function Kindlerino:showMessageActions(m)
     UIManager:show(dialog)
 end
 
-function Kindlerino:pickList(title, items, on_cancel)
+function Kindleino:pickList(title, items, on_cancel)
     local menu, chosen
     for __, item in ipairs(items) do
         local run = item.callback
@@ -535,7 +542,7 @@ function Kindlerino:pickList(title, items, on_cancel)
 end
 
 -- Newest first; `match` narrows the list.
-function Kindlerino:showMessageList(title, match)
+function Kindleino:showMessageList(title, match)
     local client = self:getClient()
     local items = {}
     local messages = client.buffers[client.active].messages
@@ -551,7 +558,7 @@ function Kindlerino:showMessageList(title, match)
     self:pickList(title or _("Recent messages"), items)
 end
 
-function Kindlerino:search()
+function Kindleino:search()
     self:prompt(_("Search this tab"), "", function(query)
         query = query:lower()
         if query == "" then return end
@@ -561,7 +568,7 @@ function Kindlerino:search()
     end, { ok = _("Find") })
 end
 
-function Kindlerino:pickEmote(channel, draft, reply)
+function Kindleino:pickEmote(channel, draft, reply)
     local client = self:getClient()
     NetworkMgr:runWhenOnline(function()
         local loading = InfoMessage:new{ text = _("Loading emotes…") }
@@ -592,14 +599,14 @@ function Kindlerino:pickEmote(channel, draft, reply)
     end)
 end
 
-function Kindlerino:openEmotes()
+function Kindleino:openEmotes()
     local client = self:getClient()
-    if client:anonymous() then return self:notify(_("Reading only. To send, log in or unlock under Tools > Kindlerino > Account.")) end
+    if client:anonymous() then return self:notify(_("Reading only. To send, log in or unlock under Tools > Kindleino > Account.")) end
     if not client.active or client.active == client.MENTIONS then return self:notify(_("Pick a channel tab first.")) end
     self:pickEmote(client.active, "", nil)
 end
 
-function Kindlerino:showChannelMenu()
+function Kindleino:showChannelMenu()
     local client = self:getClient()
     local dialog
     local function button(text, fn, enabled)
@@ -628,7 +635,7 @@ function Kindlerino:showChannelMenu()
     UIManager:show(dialog)
 end
 
-function Kindlerino:editHighlights()
+function Kindleino:editHighlights()
     local words = table.concat(self.settings:readSetting("highlights") or {}, ", ")
     self:prompt(_("Highlight words, separated by commas"), words, function(v)
         local list = {}
@@ -641,7 +648,7 @@ function Kindlerino:editHighlights()
     end)
 end
 
-function Kindlerino:unignore()
+function Kindleino:unignore()
     local names = {}
     for n in pairs(self.settings:readSetting("ignored") or {}) do table.insert(names, n) end
     self:prompt(_("Username to unignore"), "", function(v) self:setIgnored(v, false) end,
@@ -649,7 +656,7 @@ function Kindlerino:unignore()
 end
 
 -- Settings for how chat looks. The chat redraws behind the panel as you tap.
-function Kindlerino:showChatSettings()
+function Kindleino:showChatSettings()
     local dialog
     local function apply(change)
         UIManager:close(dialog)
@@ -709,13 +716,13 @@ function Kindlerino:showChatSettings()
 end
 
 -- A QR code, so the token site can be opened on a phone without typing it.
-function Kindlerino:showTokenQR()
+function Kindleino:showTokenQR()
     local QRMessage = require("ui/widget/qrmessage")
     local size = math.floor(math.min(Device.screen:getWidth(), Device.screen:getHeight()) * 0.75)
     UIManager:show(QRMessage:new{ text = "https://" .. TOKEN_SITE, width = size, height = size })
 end
 
-function Kindlerino:showTokenHelp(on_done)
+function Kindleino:showTokenHelp(on_done)
     local dialog
     local function button(text, fn)
         return { text = text, callback = function() UIManager:close(dialog); fn() end }
@@ -731,9 +738,9 @@ How to get a token
 
 Optional: add moderator:read:chat_messages to see pinned messages in channels you moderate.
 
-BE CAREFUL: the token works like a password for your chat. Anyone who has it can write as you. Never share it or show it on stream. Kindlerino stores it encrypted; for real protection, turn on the passphrase lock under Account.
+BE CAREFUL: the token works like a password for your chat. Anyone who has it can write as you. Never share it or show it on stream. Kindleino stores it encrypted; for real protection, turn on the passphrase lock under Account.
 
-%1 is a third-party site, not run by Twitch or by Kindlerino. Use it at your own risk. You can cancel a token at twitch.tv/settings/connections.]]), TOKEN_SITE),
+%1 is a third-party site, not run by Twitch or by Kindleino. Use it at your own risk. You can cancel a token at twitch.tv/settings/connections.]]), TOKEN_SITE),
         buttons = {
             {
                 button(_("Show QR code"), function() self:showTokenQR() end),
@@ -745,7 +752,7 @@ BE CAREFUL: the token works like a password for your chat. Anyone who has it can
     UIManager:show(dialog)
 end
 
-function Kindlerino:logIn(token, on_done)
+function Kindleino:logIn(token, on_done)
     NetworkMgr:runWhenOnline(function()
         local client = self:getClient()
         client.token = token
@@ -774,7 +781,7 @@ function Kindlerino:logIn(token, on_done)
     end)
 end
 
-function Kindlerino:editAccount(on_done)
+function Kindleino:editAccount(on_done)
     local dialog
     dialog = InputDialog:new{
         title = _("Log in with token"),
@@ -800,7 +807,7 @@ function Kindlerino:editAccount(on_done)
     dialog:onShowKeyboard()
 end
 
-function Kindlerino:logOut()
+function Kindleino:logOut()
     self:vault():clear()
     self.settings:delSetting("login")
     self.settings:flush()
@@ -808,7 +815,7 @@ function Kindlerino:logOut()
     self:notify(_("Logged out. The token still works until you cancel it on Twitch."))
 end
 
-function Kindlerino:askPassphrase(title, note, ok, callback, other)
+function Kindleino:askPassphrase(title, note, ok, callback, other)
     local dialog
     local buttons = { { text = _("Cancel"), id = "close", callback = function() UIManager:close(dialog) end } }
     if other then
@@ -827,7 +834,7 @@ function Kindlerino:askPassphrase(title, note, ok, callback, other)
     dialog:onShowKeyboard()
 end
 
-function Kindlerino:askUnlock(on_done, read_only)
+function Kindleino:askUnlock(on_done, read_only)
     self:askPassphrase(_("Unlock your login"), _("Enter the passphrase that protects your token."), _("Unlock"),
         function(value)
             if not self:vault():unlock(value) then
@@ -840,7 +847,7 @@ function Kindlerino:askUnlock(on_done, read_only)
         read_only and { text = _("Read only"), run = read_only })
 end
 
-function Kindlerino:setPassphrase(on_done)
+function Kindleino:setPassphrase(on_done)
     local min = self:vault().MIN_PASSPHRASE
     self:askPassphrase(_("New passphrase"),
         T(_("At least %1 characters. It is not saved anywhere. If you forget it, log out and make a new token."), min),
@@ -855,7 +862,7 @@ function Kindlerino:setPassphrase(on_done)
         end)
 end
 
-function Kindlerino:toggleLock(on_done)
+function Kindleino:toggleLock(on_done)
     local vault = self:vault()
     if vault:mode() ~= "pass" then return self:setPassphrase(on_done) end
     local function off()
@@ -866,7 +873,7 @@ function Kindlerino:toggleLock(on_done)
     off()
 end
 
-function Kindlerino:accountMenu()
+function Kindleino:accountMenu()
     local client = self:getClient()
     local function loggedIn() self:getClient(); return self:vault():mode() ~= nil end
     local function refresh(menu)
@@ -904,15 +911,15 @@ function Kindlerino:accountMenu()
     return items
 end
 
-function Kindlerino:addToMainMenu(menu_items)
+function Kindleino:addToMainMenu(menu_items)
     local function toggle(label, key)
         return { text = label,
             checked_func = function() return self.settings:nilOrTrue(key) end,
             callback = function() self.settings:flipNilOrTrue(key); self.settings:flush() end }
     end
     -- Settings for how chat looks live in the chat window, under the menu button.
-    menu_items.kindlerino = {
-        text = _("Kindlerino"),
+    menu_items.kindleino = {
+        text = _("Kindleino"),
         sorting_hint = "tools", -- in the Tools tab itself, after "More tools"
         sub_item_table = {
             { text = _("Open chat"), callback = function() self:open() end, separator = true },
@@ -926,4 +933,4 @@ function Kindlerino:addToMainMenu(menu_items)
     }
 end
 
-return Kindlerino
+return Kindleino
