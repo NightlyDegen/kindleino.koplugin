@@ -3,12 +3,9 @@
 Twitch chat on your e-reader: a small [Chatterino](https://chatterino.com)-style
 chat client for [KOReader](https://github.com/koreader/koreader).
 
-| Chat | Channel tabs open |
-| --- | --- |
-| ![Kindlerino chat window](screenshots/chat.png) | ![Kindlerino with the channel tabs open](screenshots/tabs.png) |
-
-*Pictures are rendered from the plugin's drawing code with made-up names and
-messages; fonts and spacing on a device will differ a little.*
+| Chat | Channel tabs | Chat menu | In the Tools menu |
+| --- | --- | --- | --- |
+| ![Kindlerino chat window](screenshots/chat.png) | ![Channel tabs open](screenshots/tabs.png) | ![Chat menu](screenshots/menu.png) | ![Kindlerino in the Tools menu](screenshots/tools-menu.png) |
 
 > **Read this before logging in.** A login token works like a password for your
 > chat: anyone who has it can write as you. The site recommended for making one
@@ -16,11 +13,12 @@ messages; fonts and spacing on a device will differ a little.*
 > chat needs no token at all.
 
 ## Install
-1. On this page, tap **Code > Download ZIP** and unzip it. Rename the folder from
-   `kindlerino.koplugin-main` to `kindlerino.koplugin` (KOReader only loads
-   folders ending in `.koplugin`), then copy it to `koreader/plugins/`.
+1. Download `kindlerino.koplugin.zip` from the
+   [latest release](https://github.com/NightlyDegen/kindlerino.koplugin/releases/latest),
+   unzip it and copy the `kindlerino.koplugin` folder to `koreader/plugins/`.
 2. Restart KOReader.
-3. Open the top menu, then Tools > Kindlerino > Open chat (below "More tools").
+3. Open the top menu, then Tools > Kindlerino > Open chat (below "More tools",
+   which may be on the second page).
 4. Tap **≡ > Add channel**.
 
 You can also assign "Open Kindlerino" to a gesture.
