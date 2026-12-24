@@ -70,8 +70,7 @@ Each of these can be turned off in the Kindlerino menu.
 
 ## Logging in (only needed to send)
 Reading works without an account. To send, you need a user access token with
-the scopes `chat:read` and `chat:edit`. You don't need to register your own
-Twitch app.
+the scopes `chat:read` and `chat:edit`.
 
 1. On a phone or computer, open https://twitchtokengenerator.com, where you can
    pick which permissions the token gets. It is a third-party site, not run by
@@ -138,8 +137,8 @@ it in the plugin folder.
 
 ## License
 Copyright (C) 2026 NightlyDegen. Released under the
-[GNU Affero General Public License v3.0](LICENSE), the same license as KOReader.
+[GNU Affero General Public License v3.0](LICENSE).
 It comes with no warranty.
 
 Kindlerino is an unofficial project, not affiliated with or endorsed by Twitch,
-Amazon, Chatterino or KOReader.
+Amazon or Chatterino.
